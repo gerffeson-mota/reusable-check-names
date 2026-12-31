@@ -1,0 +1,23 @@
+name: "New service: validation"
+on:
+  issues:
+    types: [opened, edited]
+permissions: {}
+jobs:
+  validate:
+    name: Validate request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report request received
+        if: github.event.action == 'opened'
+        uses: ./.github/actions/report-received
+        with:
+          issue-number: ${{ github.event.issue.number }}

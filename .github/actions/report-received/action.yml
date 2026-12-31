@@ -1,0 +1,31 @@
+name: Report request received
+description: Comment on the request issue right away, before the validation pulls the image and builds the command
+
+inputs:
+  issue-number:
+    description: Request issue number
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Comment request received on issue
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        BAS_PLATFORM_ISSUE_NUMBER: ${{ inputs.issue-number }}
+      with:
+        script: |
+          const issue_number = Number(process.env.BAS_PLATFORM_ISSUE_NUMBER)
+          const { owner, repo } = context.repo
+          const url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+          const body = [
+            '<!-- new-service:received -->',
+            '**Solicitação recebida**',
+            '',
+            'A validação começou. O resultado é comentado nesta issue em alguns minutos.',
+            '',
+            '**Próxima ação:** nenhuma. Aguarde o resultado da validação.',
+            '',
+            `[Ver execução](${url})`,
+          ].join('\n')
+          await github.rest.issues.createComment({ owner, repo, issue_number, body })
