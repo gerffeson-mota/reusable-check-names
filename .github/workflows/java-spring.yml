@@ -1,0 +1,25 @@
+name: Java Spring
+on:
+  workflow_call:
+    inputs:
+      fail-context:
+        type: boolean
+        default: false
+jobs:
+  context:
+    name: Context
+    uses: ./.github/workflows/_context.yml
+    with:
+      fail: ${{ inputs.fail-context }}
+  build:
+    name: Build
+    needs: context
+    if: needs.context.outputs.flow == 'pr'
+    uses: ./.github/workflows/_build.yml
+  promote:
+    name: Promote
+    needs: context
+    if: contains(fromJSON('["verify", "reject"]'), needs.context.outputs.flow)
+    uses: ./.github/workflows/_promote.yml
+    with:
+      mode: ${{ needs.context.outputs.flow }}

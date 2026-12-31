@@ -1,0 +1,12 @@
+name: Pipeline
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    name: Pipeline
+    uses: ./.github/workflows/java-spring.yml
+    with:
+      fail-context: ${{ contains(github.head_ref, 'fail-context') }}

@@ -1,0 +1,21 @@
+name: Context
+on:
+  workflow_call:
+    inputs:
+      fail:
+        type: boolean
+        default: false
+    outputs:
+      flow:
+        value: ${{ jobs.resolve.outputs.flow }}
+jobs:
+  resolve:
+    name: Resolve context
+    runs-on: ubuntu-latest
+    outputs:
+      flow: ${{ steps.f.outputs.flow }}
+    steps:
+      - id: f
+        run: |
+          if [ "${{ inputs.fail }}" = "true" ]; then exit 1; fi
+          echo "flow=verify" >> "$GITHUB_OUTPUT"

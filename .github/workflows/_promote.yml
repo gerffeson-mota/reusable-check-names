@@ -1,0 +1,13 @@
+name: Promote
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+jobs:
+  promote:
+    name: ${{ contains(fromJSON('["verify", "reject"]'), inputs.mode) && 'Verify release' || 'Promote image' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "mode=${{ inputs.mode }}"
